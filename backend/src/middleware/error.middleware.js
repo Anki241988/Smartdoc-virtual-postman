@@ -33,6 +33,11 @@ if (err.code === "CATEGORY_NOT_FOUND") {
         message: "Category not found"
     })
 }
+    if (err.code === "DOCUMENT_NOT_FOUND") {
+        return res.status(404).json({
+            message: "Document not found"
+        })
+    }
     console.error("Unexpected server error",err.name)
         return res.status(500).json({
             message:"Internal server error"

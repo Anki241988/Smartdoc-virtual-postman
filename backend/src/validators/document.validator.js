@@ -17,3 +17,9 @@ const documentSchema = z.object({
 })
 
 export { documentSchema }
+
+const documentSearchSchema = z.object({
+    search: z.string().trim().max(100).optional()
+})
+
+export { documentSearchSchema }

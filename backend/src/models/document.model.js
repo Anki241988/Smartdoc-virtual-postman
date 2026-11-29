@@ -42,6 +42,10 @@ const documentSchema = new mongoose.Schema(
     { timestamps: true }
 )
 
+documentSchema.index({ userId: 1, createdAt: -1 })
+
+documentSchema.index({ userId: 1, categoryId: 1 })
+
 const Document = mongoose.model("Document", documentSchema)
 
 export default Document

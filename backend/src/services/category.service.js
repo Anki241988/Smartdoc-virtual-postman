@@ -42,6 +42,29 @@ async function updateCategory(categoryId, name, userId) {
 }
 
 async function deleteCategory(categoryId, userId) {
+
+    const category = await Category.findOne({
+        _id: categoryId,
+        userId: userId
+    })
+
+    if (!category) {
+        const error = new Error("Category not found")
+        error.code = "CATEGORY_NOT_FOUND"
+        throw error
+    }
+
+    const existingDocument = await Document.exists({
+        categoryId: categoryId,
+        userId: userId
+    })
+
+    if (existingDocument) {
+        const error = new Error("Category contains documents")
+        error.code = "CATEGORY_IN_USE"
+        throw error
+    }
+
     const deletedCategory = await Category.findOneAndDelete({
         _id: categoryId,
         userId: userId

@@ -3,6 +3,7 @@ import router from "./routes/auth.routes.js"
 import errorMiddleware from "./middleware/error.middleware.js"
 import cookieParser from "cookie-parser"
 import categoryRouter from "./routes/category.routes.js"
+import documentRouter from "./routes/document.routes.js"
 const app =express()
 
 app.use(express.json())
@@ -19,6 +20,7 @@ app.get('/health',(req,res)=>{
     res.status(200).send("SmartDoc API is running")
 })
 
+app.use("/api/documents", documentRouter)
 
 app.use(errorMiddleware)
 
