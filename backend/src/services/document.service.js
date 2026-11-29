@@ -1,5 +1,12 @@
 import Category from "../models/category.model.js"
 import Document from "../models/document.model.js"
+import { fileTypeFromBuffer } from "file-type"
+import upload from "../middleware/upload.middleware.js"
+
+import {
+    uploadFile,
+    deleteFile
+} from "./cloudinary.service.js"
 
 async function verifyCategoryOwnership(categoryId, userId) {
 
@@ -14,21 +21,71 @@ async function verifyCategoryOwnership(categoryId, userId) {
         throw error
     }
 }
-async function createDocument(title, categoryId, personName, year, userId) {
+async function createDocument(title, categoryId, personName, year, userId,file) {
 
     await verifyCategoryOwnership(categoryId, userId)
 
-    const newDocument = await Document.create({
-        title: title,
-        categoryId: categoryId,
-        personName: personName,
-        year: year,
-        userId: userId
-    })
+       const detectedType = await fileTypeFromBuffer(file.buffer)
 
-    return newDocument
+       const allowedTypes = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+    ]
+    if (
+        !detectedType ||
+        !allowedTypes.includes(detectedType.mime) ||
+        detectedType.mime !== file.mimetype
+    ) {
+        const error = new Error("Invalid or unsupported file type")
+        error.code = "INVALID_FILE_TYPE"
+        throw error
+    }
+ const uploadedFile = await uploadFile(file.buffer)
+ try {
+        const newDocument = await Document.create({
+            title: title,
+            categoryId: categoryId,
+            personName: personName,
+            year: year,
+            userId: userId,
+
+            file: {
+                publicId: uploadedFile.public_id,
+                resourceType: uploadedFile.resource_type,
+                format: uploadedFile.format,
+                originalName: file.originalname,
+                size: uploadedFile.bytes,
+                mimeType: detectedType.mime
+            }
+        })
+
+        return newDocument
+
+    } catch (error) {
+
+     
+        try {
+            const cleanup = await deleteFile(
+                uploadedFile.public_id,
+                uploadedFile.resource_type
+            )
+
+            if (
+                cleanup.result !== "ok" &&
+                cleanup.result !== "not found"
+            ) {
+                console.error("Cloudinary cleanup unsuccessful")
+            }
+
+        } catch (cleanupError) {
+            console.error("Cloudinary cleanup failed")
+        }
+
+        throw error
+    }
 }
-
+    
 function escapeRegex(value) {
 
     return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")

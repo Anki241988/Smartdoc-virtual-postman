@@ -37,6 +37,37 @@ const documentSchema = new mongoose.Schema(
                 validator: Number.isInteger,
                 message: "Year must be an integer"
             }
+        },
+          file: {
+            publicId: {
+                type: String,
+                required: true
+            },
+
+            resourceType: {
+                type: String,
+                required: true
+            },
+
+            format: {
+                type: String,
+                required: true
+            },
+
+            originalName: {
+                type: String,
+                required: true
+            },
+
+            size: {
+                type: Number,
+                required: true
+            },
+
+            mimeType: {
+                type: String,
+                required: true
+            }
         }
     },
     { timestamps: true }

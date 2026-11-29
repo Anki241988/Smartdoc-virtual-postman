@@ -6,17 +6,26 @@ import {
     deleteDocument
 } from "../services/document.service.js"
 
+
 async function create(req, res) {
 
     const { title, categoryId, personName, year } = req.body
     const userId = req.user.id
+    const file = req.file
+
+    if (!file) {
+        return res.status(400).json({
+            message: "Document file is required"
+        })
+    }
 
     const document = await createDocument(
         title,
         categoryId,
         personName,
         year,
-        userId
+        userId,
+        file
     )
 
     res.status(201).json({
@@ -24,6 +33,7 @@ async function create(req, res) {
         document
     })
 }
+
 
 async function getAll(req, res) {
 

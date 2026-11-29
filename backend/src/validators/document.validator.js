@@ -13,7 +13,7 @@ const documentSchema = z.object({
 
     personName: z.string().trim().min(1).max(100),
 
-    year: z.number().int().min(1900).max(2100)
+    year: z.coerce.number().int().min(1900).max(2100)
 })
 
 export { documentSchema }
