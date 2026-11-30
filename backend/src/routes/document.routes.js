@@ -1,12 +1,15 @@
 import express from "express"
 import validateQuery from "../middleware/validateQuery.middleware.js"
+import upload from "../middleware/upload.middleware.js"
 
 import {
     create,
     getAll,
     getById,
     update,
-    remove
+    remove,
+    getFile,
+    replaceFile
 } from "../controllers/document.controller.js"
 
 import {
@@ -25,6 +28,7 @@ router.use(authMiddleware)
 
 router.post(
     "/",
+    upload.single("file"),
     validateMiddleware(documentSchema),
     create
 )
@@ -33,6 +37,12 @@ router.get(
     "/",
     validateQuery(documentSearchSchema),
     getAll
+)
+
+router.get(
+    "/:documentId/file",
+    validateObjectId("documentId"),
+    getFile
 )
 
 router.get(
@@ -46,6 +56,13 @@ router.put(
     validateObjectId("documentId"),
     validateMiddleware(documentSchema),
     update
+)
+
+router.put(
+    "/:documentId/file",
+    validateObjectId("documentId"),
+    upload.single("file"),
+    replaceFile
 )
 
 router.delete(

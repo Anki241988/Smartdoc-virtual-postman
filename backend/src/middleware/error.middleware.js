@@ -38,6 +38,50 @@ if (err.code === "CATEGORY_NOT_FOUND") {
             message: "Document not found"
         })
     }
+
+    if (err.status === 415) {
+    return res.status(415).json({
+        message: "Only PDF, JPG and PNG files are allowed"
+    })
+}
+
+if (err.code === "INVALID_FILE_TYPE") {
+    return res.status(415).json({
+        message: "Invalid or unsupported file type"
+    })
+}
+
+if (err.code === "DOCUMENT_FILE_NOT_FOUND") {
+    return res.status(404).json({
+        message: "Document file not found"
+    })
+}
+
+if (err.code === "DOCUMENT_UPDATE_CONFLICT") {
+    return res.status(409).json({
+        message: "Document changed during replacement"
+    })
+}
+
+if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({
+        message: "File size must not exceed 5 MB"
+    })
+}
+
+if (
+    err.code === "LIMIT_UNEXPECTED_FILE" ||
+    err.code === "LIMIT_FILE_COUNT"
+) {
+    return res.status(400).json({
+        message: "Only one file with the field name 'file' is allowed"
+    })
+}
+if (err.code === "DOCUMENT_DELETE_CONFLICT") {
+    return res.status(409).json({
+        message: "Document changed during deletion"
+    })
+}
     console.error("Unexpected server error",err.name)
         return res.status(500).json({
             message:"Internal server error"

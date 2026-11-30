@@ -3,7 +3,9 @@ import {
     getDocuments,
     getDocumentById,
     updateDocument,
-    deleteDocument
+    deleteDocument,
+    getDocumentFile,
+    replaceDocumentFile,
 } from "../services/document.service.js"
 
 
@@ -63,6 +65,18 @@ async function getById(req, res) {
     })
 }
 
+async function getFile(req, res) {
+
+    const { documentId } = req.params
+    const userId = req.user.id
+
+    const fileUrls = await getDocumentFile(documentId, userId)
+
+    res.set("Cache-Control", "no-store")
+
+    res.status(200).json(fileUrls)
+}
+
 async function update(req, res) {
 
     const { documentId } = req.params
@@ -80,6 +94,30 @@ async function update(req, res) {
 
     res.status(200).json({
         message: "Document updated successfully",
+        document
+    })
+}
+
+async function replaceFile(req, res) {
+
+    const { documentId } = req.params
+    const userId = req.user.id
+    const file = req.file
+
+    if (!file) {
+        return res.status(400).json({
+            message: "Document file is required"
+        })
+    }
+
+    const document = await replaceDocumentFile(
+        documentId,
+        userId,
+        file
+    )
+
+    res.status(200).json({
+        message: "Document file replaced successfully",
         document
     })
 }
@@ -102,3 +140,5 @@ export { getAll }
 export { getById }
 export { update }
 export { remove }
+export { getFile }
+export { replaceFile }

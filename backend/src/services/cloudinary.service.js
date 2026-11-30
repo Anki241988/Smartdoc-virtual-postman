@@ -1,5 +1,5 @@
 
-import cloudinary from "../config/cloudinary.js";
+import cloudinary from "../config/cloudinary.js"
 
 export const uploadFile = (fileBuffer) => {
   return new Promise((resolve, reject) => {
@@ -30,3 +30,19 @@ export const deleteFile = async (publicId, resourceType) => {
     invalidate: true,
   });
 };
+
+export const generateFileUrl = (file, download = false) => {
+
+    const expiresAt = Math.floor(Date.now() / 1000) + 300
+
+    return cloudinary.utils.private_download_url(
+        file.publicId,
+        file.format,
+        {
+            resource_type: file.resourceType,
+            type: "authenticated",
+            expires_at: expiresAt,
+            attachment: download
+        }
+    )
+}
