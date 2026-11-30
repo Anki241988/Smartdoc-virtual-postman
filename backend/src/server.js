@@ -1,7 +1,7 @@
 import app from "./app.js"
 import connectDB from "./config/db.js"
 
-const PORT=process.env.PORT
+const PORT=process.env.PORT || 8080
 
 
 
@@ -11,9 +11,14 @@ async function startServer(){
 
 await  connectDB()
 
- app.listen(PORT,()=>{
+   const server= app.listen(PORT,"0.0.0.0",()=>{
     console.log(`server listening on port ${PORT}`)
 })
+
+  server.on("error", (error) => {
+            console.error("SmartDoc server error:", error.code)
+            process.exit(1)
+        })
         
     } catch (error) {
         console.error("SmartDoc server startup failed")
