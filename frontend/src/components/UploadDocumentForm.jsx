@@ -3,7 +3,7 @@ import { useState, useEffect } from "react"
 import { getCategories, createCategory } from "../services/category.service.js"
 import { createDocument } from "../services/document.service.js"
 
-function UploadDocumentForm() {
+function UploadDocumentForm({ onUploadSuccess }) {
     const [categories, setCategories] = useState([])
     const [categoryId, setCategoryId] = useState("")
     const [isLoadingCategories, setIsLoadingCategories] = useState(true)
@@ -78,11 +78,19 @@ async function handleSubmit(event) {
     formData.append("personName", personName.trim())
     formData.append("year", year)
     formData.append("file", file)
+try {
+    await createDocument(formData)
 
-    try {
-        await createDocument(formData)
-        setSuccess("Document uploaded successfully.")
-    } catch {
+    setTitle("")
+    setPersonName("")
+    setYear("")
+    setFile(null)
+
+    event.target.reset()
+
+    setSuccess("Document uploaded successfully.")
+    onUploadSuccess()
+} catch {
         setError("Failed to upload document. Please try again.")
     } finally {
         setIsUploading(false)
@@ -94,7 +102,9 @@ async function handleSubmit(event) {
 
             {error && <p role="alert">{error}</p>}
 
-            <form>
+            {success && <p role="status">{success}</p>}
+
+            <form onSubmit={handleSubmit}>
 
             <div className="form-group">
                 <label htmlFor="category">Category</label>
@@ -215,7 +225,12 @@ async function handleSubmit(event) {
 <button
     type="submit"
     className="upload-button"
-    disabled
+    disabled={
+        isUploading ||
+        isCreatingCategory ||
+        isLoadingCategories ||
+        !categoryId
+    }
 >
     {isUploading ? "Uploading..." : "Upload Document"}
 </button>
