@@ -1,4 +1,5 @@
 import Category from "../models/category.model.js"
+import Document from "../models/document.model.js"
 
 async function createCategory(name, userId) {
     const newCategory = await Category.create({
